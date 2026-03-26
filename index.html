@@ -1,0 +1,1306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>It Takes Two — A Love Story 💕</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Nunito:wght@300;400;600;700&family=Dancing+Script:wght@600;700&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<style>
+/* ============================================================
+   ROOT VARIABLES
+============================================================ */
+:root {
+  --rose:      #f472b6;
+  --blush:     #fda4af;
+  --lavender:  #c084fc;
+  --violet:    #7c3aed;
+  --deep:      #1e0533;
+  --midnight:  #0d0118;
+  --gold:      #fbbf24;
+  --teal:      #2dd4bf;
+  --warm:      #fb923c;
+  --cream:     #fff1f2;
+  --itt-green: #4ade80;
+  --itt-brown: #92400e;
+  --itt-blue:  #38bdf8;
+}
+ 
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+ 
+body {
+  font-family: 'Nunito', sans-serif;
+  background: var(--midnight);
+  color: #fff;
+  overflow-x: hidden;
+  cursor: none;
+  user-select: none;
+}
+ 
+/* ============================================================
+   CURSOR
+============================================================ */
+#cursor {
+  position: fixed; z-index: 9999;
+  width: 16px; height: 16px;
+  background: radial-gradient(circle, #fda4af, #c084fc);
+  border-radius: 50%;
+  pointer-events: none;
+  transform: translate(-50%,-50%);
+  mix-blend-mode: screen;
+  box-shadow: 0 0 14px 4px rgba(244,114,182,.5);
+  transition: width .15s, height .15s;
+}
+#cursor-ring {
+  position: fixed; z-index: 9998;
+  width: 34px; height: 34px;
+  border: 1.5px solid rgba(244,114,182,.35);
+  border-radius: 50%;
+  pointer-events: none;
+  transform: translate(-50%,-50%);
+}
+ 
+/* ============================================================
+   PROGRESS & MUSIC
+============================================================ */
+#progress-bar {
+  position: fixed; top: 0; left: 0;
+  height: 4px; width: 0%;
+  background: linear-gradient(90deg, var(--teal), var(--rose), var(--lavender));
+  z-index: 1000;
+  box-shadow: 0 0 12px var(--rose);
+  transition: width .5s ease;
+}
+ 
+#music-btn {
+  position: fixed; top: 18px; right: 18px; z-index: 1000;
+  padding: 7px 18px;
+  background: rgba(255,255,255,.08);
+  border: 1px solid rgba(255,255,255,.2);
+  border-radius: 30px;
+  color: #fff; font-size: 12px;
+  cursor: pointer; backdrop-filter: blur(8px);
+  letter-spacing: .5px; transition: background .3s;
+}
+#music-btn:hover { background: rgba(244,114,182,.25); }
+ 
+/* ============================================================
+   HUD — game-style overlay
+============================================================ */
+#game-hud {
+  position: fixed; top: 18px; left: 18px; z-index: 1000;
+  display: none; align-items: center; gap: 14px;
+}
+#game-hud.visible { display: flex; }
+.hud-level {
+  font-size: 11px; letter-spacing: 2px; text-transform: uppercase;
+  color: var(--teal); background: rgba(0,0,0,.4);
+  border: 1px solid rgba(45,212,191,.3);
+  padding: 5px 14px; border-radius: 20px;
+  backdrop-filter: blur(6px);
+}
+.hud-hearts { font-size: 18px; letter-spacing: 3px; }
+ 
+/* ============================================================
+   CANVAS
+============================================================ */
+#bg-canvas {
+  position: fixed; inset: 0;
+  pointer-events: none; z-index: 0;
+}
+ 
+/* ============================================================
+   SECTIONS
+============================================================ */
+.screen {
+  display: none;
+  position: relative; z-index: 1;
+  min-height: 100vh;
+  flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 70px 24px 50px;
+  overflow: hidden;
+}
+.screen.active { display: flex; }
+ 
+/* ============================================================
+   TITLE SCREEN — "It Takes Two" style
+============================================================ */
+#title-screen {
+  background: radial-gradient(ellipse at 50% 40%, #1a0a2e 0%, #050008 80%);
+}
+ 
+.game-logo {
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  font-size: clamp(3rem, 10vw, 7rem);
+  line-height: 1.05;
+  text-align: center;
+  background: linear-gradient(135deg, #fbbf24 0%, #f472b6 40%, #c084fc 80%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 30px rgba(244,114,182,.5));
+  opacity: 0; transform: translateY(30px);
+}
+.game-logo .small-it {
+  font-size: .45em; display: block; letter-spacing: 4px;
+  text-transform: uppercase; font-style: normal;
+  font-weight: 400;
+  -webkit-text-fill-color: rgba(253,164,175,.7);
+}
+ 
+.game-tagline {
+  font-family: 'Dancing Script', cursive;
+  font-size: clamp(1rem, 2.5vw, 1.5rem);
+  color: rgba(255,255,255,.55);
+  margin-top: 14px; text-align: center;
+  opacity: 0;
+}
+ 
+/* CODY & MAY pixel art characters */
+.characters {
+  display: flex; gap: 80px; margin: 40px 0;
+  opacity: 0; align-items: flex-end;
+}
+.character { text-align: center; position: relative; }
+.char-body {
+  font-size: 64px; line-height: 1;
+  filter: drop-shadow(0 0 20px rgba(244,114,182,.4));
+  animation: charBob 2s ease-in-out infinite alternate;
+}
+.character:nth-child(2) .char-body { animation-delay: .5s; }
+.char-name {
+  font-size: 11px; letter-spacing: 2px; color: rgba(255,255,255,.4);
+  text-transform: uppercase; margin-top: 8px;
+}
+ 
+@keyframes charBob {
+  from { transform: translateY(0); }
+  to   { transform: translateY(-10px); }
+}
+ 
+/* Book of Love */
+.book-of-love {
+  position: relative; margin: 10px 0 36px;
+  opacity: 0;
+}
+.bol-book {
+  width: 180px; height: 130px;
+  background: linear-gradient(135deg, #7c3aed, #4a044e);
+  border-radius: 8px 18px 18px 8px;
+  border: 2px solid #c084fc;
+  display: flex; align-items: center; justify-content: center;
+  flex-direction: column; gap: 6px;
+  box-shadow: 0 0 30px rgba(192,132,252,.4), inset 0 0 20px rgba(0,0,0,.3);
+  cursor: pointer; transition: transform .3s, box-shadow .3s;
+  position: relative; overflow: hidden;
+}
+.bol-book::before {
+  content: '';
+  position: absolute; left: 0; top: 0; bottom: 0; width: 14px;
+  background: linear-gradient(135deg, #4a044e, #7c3aed);
+  border-right: 1px solid rgba(192,132,252,.4);
+}
+.bol-book:hover {
+  transform: scale(1.07) rotate(-2deg);
+  box-shadow: 0 0 50px rgba(192,132,252,.7);
+}
+.bol-title {
+  font-family: 'Dancing Script', cursive;
+  font-size: 22px; color: #fbbf24;
+  text-shadow: 0 0 10px rgba(251,191,36,.5);
+  padding-left: 16px;
+}
+.bol-sub {
+  font-size: 10px; color: rgba(255,255,255,.45);
+  letter-spacing: 2px; text-transform: uppercase;
+  padding-left: 16px;
+}
+.bol-hearts { font-size: 20px; letter-spacing: 4px; padding-left: 16px; }
+ 
+.press-start {
+  font-size: 13px; letter-spacing: 3px; text-transform: uppercase;
+  color: var(--teal);
+  animation: blinkText 1.2s step-end infinite;
+  opacity: 0; cursor: pointer;
+}
+@keyframes blinkText { 50% { opacity: 0; } }
+ 
+/* ============================================================
+   LEVEL HEADER
+============================================================ */
+.level-hdr {
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 28px; width: 100%; max-width: 700px;
+}
+.level-badge {
+  background: linear-gradient(135deg, var(--teal), var(--violet));
+  padding: 4px 16px; border-radius: 20px;
+  font-size: 10px; letter-spacing: 2px; text-transform: uppercase;
+  font-weight: 700;
+}
+.level-hdr-line { flex: 1; height: 1px; background: linear-gradient(90deg, rgba(45,212,191,.4), transparent); }
+.level-hdr-icon { font-size: 24px; }
+ 
+.level-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(1.8rem, 5vw, 3.2rem);
+  text-align: center; line-height: 1.2;
+  max-width: 650px;
+}
+.level-body {
+  font-size: 15px; line-height: 1.85;
+  color: rgba(255,255,255,.65);
+  text-align: center; max-width: 540px;
+  margin-top: 16px;
+}
+ 
+/* ============================================================
+   LEVEL 1 — THE SHED / WORKSHOP (It Takes Two starts in a shed)
+============================================================ */
+#level1 { background: radial-gradient(ellipse at 30% 50%, #1a0d00 0%, #0a0005 70%); }
+ 
+.shed-scene {
+  position: relative; width: 100%; max-width: 640px;
+  margin: 32px 0;
+}
+.shed-container {
+  background: linear-gradient(135deg, #1c0d00, #2d1a00);
+  border: 2px solid rgba(251,191,36,.2);
+  border-radius: 16px;
+  padding: 28px 24px;
+  position: relative; overflow: hidden;
+}
+.shed-container::before {
+  content: '🔧 THE WORKSHOP';
+  position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
+  font-size: 9px; letter-spacing: 3px; color: rgba(251,191,36,.4);
+}
+ 
+.shed-shelf {
+  display: flex; gap: 18px; flex-wrap: wrap;
+  justify-content: center; margin-top: 16px;
+}
+.shed-item {
+  background: rgba(251,191,36,.07);
+  border: 1px solid rgba(251,191,36,.2);
+  border-radius: 12px;
+  padding: 14px 18px; text-align: center;
+  cursor: pointer; transition: all .3s;
+  position: relative;
+}
+.shed-item:hover {
+  background: rgba(251,191,36,.15);
+  transform: translateY(-6px);
+  border-color: var(--gold);
+  box-shadow: 0 10px 30px rgba(251,191,36,.2);
+}
+.shed-item .si-emoji { font-size: 34px; display: block; }
+.shed-item .si-label { font-size: 10px; color: rgba(255,255,255,.5); margin-top: 6px; letter-spacing: 1px; }
+.shed-tooltip {
+  position: absolute; bottom: calc(100% + 10px); left: 50%; transform: translateX(-50%);
+  background: rgba(0,0,0,.85); border: 1px solid rgba(251,191,36,.3);
+  border-radius: 8px; padding: 8px 12px; width: 160px;
+  font-size: 11px; color: rgba(255,255,255,.8); line-height: 1.5;
+  pointer-events: none; opacity: 0; transition: opacity .3s;
+  text-align: center; z-index: 10;
+}
+.shed-item:hover .shed-tooltip { opacity: 1; }
+ 
+.elephant-section {
+  margin-top: 24px; padding: 18px;
+  background: rgba(192,132,252,.07);
+  border: 1px solid rgba(192,132,252,.2);
+  border-radius: 12px; text-align: center;
+}
+.elephant-section .e-emoji { font-size: 52px; cursor: pointer; transition: transform .3s; display: inline-block; }
+.elephant-section .e-emoji:hover { transform: scale(1.15) rotate(-5deg); }
+.elephant-label {
+  font-size: 11px; color: rgba(192,132,252,.7);
+  margin-top: 8px; letter-spacing: 1px;
+  font-style: italic;
+}
+ 
+/* ============================================================
+   LEVEL 2 — GARDEN / TREE (game level ref)
+============================================================ */
+#level2 { background: radial-gradient(ellipse at 50% 30%, #0a2e0a 0%, #030810 70%); }
+ 
+.garden-scene {
+  width: 100%; max-width: 680px; margin: 28px 0;
+  position: relative;
+}
+.garden-tree {
+  text-align: center; font-size: 80px;
+  filter: drop-shadow(0 0 20px rgba(74,222,128,.3));
+  animation: treeSway 4s ease-in-out infinite alternate;
+}
+@keyframes treeSway {
+  from { transform: rotate(-2deg); }
+  to   { transform: rotate(2deg); }
+}
+ 
+.memory-branches {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 16px; margin-top: 24px;
+}
+.branch-card {
+  background: rgba(74,222,128,.07);
+  border: 1px solid rgba(74,222,128,.2);
+  border-radius: 14px; padding: 18px;
+  cursor: pointer; transition: all .3s; position: relative;
+  overflow: hidden;
+}
+.branch-card::after {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(circle at var(--mx,50%) var(--my,50%), rgba(74,222,128,.15), transparent 60%);
+  opacity: 0; transition: opacity .3s;
+}
+.branch-card:hover::after { opacity: 1; }
+.branch-card:hover { transform: scale(1.03); border-color: var(--itt-green); }
+.bc-emoji { font-size: 28px; }
+.bc-title { font-family: 'Dancing Script', cursive; font-size: 18px; color: var(--itt-green); margin: 6px 0 4px; }
+.bc-text { font-size: 12px; color: rgba(255,255,255,.55); line-height: 1.6; }
+ 
+.minigame-hint {
+  margin-top: 22px; padding: 14px 20px;
+  background: rgba(45,212,191,.07);
+  border: 1px solid rgba(45,212,191,.2);
+  border-radius: 10px; text-align: center;
+  font-size: 12px; color: rgba(45,212,191,.8);
+  letter-spacing: .5px;
+}
+.minigame-hint span { font-size: 16px; }
+ 
+/* ============================================================
+   LEVEL 3 — SNOW GLOBE / CLOCK (dark section, like the game's emotional turn)
+============================================================ */
+#level3 { background: radial-gradient(ellipse at 50% 50%, #080018 0%, #000 70%); }
+#level3.brightened { background: radial-gradient(ellipse at 50% 50%, #1a0d30 0%, #050010 70%); }
+ 
+.snow-globe {
+  position: relative; width: 200px; height: 200px; margin: 28px 0;
+  cursor: pointer;
+}
+.globe-glass {
+  width: 200px; height: 200px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 35% 35%, rgba(100,200,255,.15), rgba(20,20,60,.5));
+  border: 2px solid rgba(100,200,255,.2);
+  box-shadow: 0 0 40px rgba(56,189,248,.15), inset 0 0 40px rgba(0,0,40,.6);
+  display: flex; align-items: center; justify-content: center;
+  flex-direction: column; gap: 6px;
+  position: relative; overflow: hidden;
+  transition: box-shadow .4s;
+}
+.globe-glass:hover { box-shadow: 0 0 60px rgba(56,189,248,.3), inset 0 0 40px rgba(0,0,40,.6); }
+.globe-content { font-size: 46px; z-index: 1; }
+.globe-text { font-size: 11px; color: rgba(255,255,255,.4); letter-spacing: 1px; z-index: 1; }
+.globe-base {
+  width: 120px; height: 30px;
+  background: linear-gradient(135deg, #1a0a40, #3b0764);
+  border-radius: 0 0 20px 20px;
+  margin: -4px auto 0; 
+  border: 1px solid rgba(192,132,252,.3);
+}
+.snow-flake {
+  position: absolute; pointer-events: none;
+  font-size: 12px; color: rgba(200,230,255,.7);
+  animation: snowFall linear forwards;
+}
+@keyframes snowFall {
+  0%   { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(220px) rotate(360deg); opacity: 0; }
+}
+ 
+.dark-quote {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(1.1rem, 3vw, 1.6rem);
+  text-align: center; max-width: 520px;
+  line-height: 1.65; color: rgba(255,255,255,.35);
+  font-style: italic;
+}
+.dark-quote.lit { color: rgba(255,255,255,.85); }
+.gold-reveal {
+  font-family: 'Dancing Script', cursive;
+  font-size: clamp(1.4rem, 3.5vw, 2.2rem);
+  color: var(--gold); text-align: center;
+  text-shadow: 0 0 20px rgba(251,191,36,.4);
+  opacity: 0; margin-top: 20px;
+}
+ 
+/* ============================================================
+   LEVEL 4 — TRAIN / BOOK OF LOVE mechanic
+============================================================ */
+#level4 { background: radial-gradient(ellipse at 60% 40%, #1a0030 0%, #050010 70%); }
+ 
+.book-mechanic {
+  width: 100%; max-width: 680px; margin: 28px 0;
+}
+.book-open {
+  background: linear-gradient(135deg, #2a0050, #0d0020);
+  border: 2px solid rgba(192,132,252,.3);
+  border-radius: 16px; padding: 28px 24px;
+  position: relative;
+}
+.book-open::before {
+  content: '';
+  position: absolute; left: 50%; top: 0; bottom: 0;
+  width: 2px;
+  background: linear-gradient(to bottom, transparent, rgba(192,132,252,.4), transparent);
+}
+.book-pages {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 24px;
+}
+.book-page-title {
+  font-family: 'Dancing Script', cursive;
+  font-size: 14px; color: var(--lavender); margin-bottom: 14px;
+  letter-spacing: 1px; text-align: center;
+}
+ 
+.heart-flip-grid {
+  display: flex; flex-wrap: wrap; gap: 12px; justify-content: center;
+}
+.hf-card {
+  width: 80px; height: 80px;
+  perspective: 600px; cursor: pointer;
+}
+.hf-inner {
+  width: 100%; height: 100%;
+  position: relative; transform-style: preserve-3d;
+  transition: transform .6s cubic-bezier(.4,0,.2,1);
+  border-radius: 12px;
+}
+.hf-card.flipped .hf-inner { transform: rotateY(180deg); }
+.hf-front, .hf-back {
+  position: absolute; inset: 0;
+  backface-visibility: hidden;
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  flex-direction: column; gap: 4px;
+  border: 1px solid rgba(244,114,182,.3);
+}
+.hf-front {
+  background: rgba(244,114,182,.1);
+  font-size: 28px;
+}
+.hf-back {
+  background: linear-gradient(135deg, rgba(244,114,182,.25), rgba(192,132,252,.25));
+  border-color: var(--rose);
+  transform: rotateY(180deg);
+  font-size: 9px; text-align: center; padding: 6px;
+  color: rgba(255,255,255,.85); line-height: 1.4;
+}
+ 
+/* ============================================================
+   LEVEL 5 — FINAL (It Takes Two ending: Cody & May reunite)
+============================================================ */
+#level5 { background: radial-gradient(ellipse at 50% 50%, #2a0050 0%, #0d0018 60%); }
+ 
+.reunion-scene {
+  position: relative; text-align: center; margin: 24px 0;
+}
+.reunion-chars {
+  display: flex; align-items: flex-end; justify-content: center;
+  gap: 20px; margin-bottom: 8px;
+}
+.rc { font-size: 64px; filter: drop-shadow(0 0 20px rgba(244,114,182,.5)); }
+.rc.left  { animation: charBob 2s ease-in-out infinite alternate; }
+.rc.right { animation: charBob 2s ease-in-out infinite alternate .5s; }
+.rc-heart { font-size: 36px; animation: heartPulse 1s ease-in-out infinite; margin-bottom: 10px; }
+@keyframes heartPulse {
+  0%,100% { transform: scale(1); }
+  50% { transform: scale(1.3); }
+}
+ 
+.final-q {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2rem, 6vw, 4.5rem);
+  text-align: center; line-height: 1.2;
+  background: linear-gradient(135deg, #fbbf24, #f472b6, #c084fc);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 30px rgba(244,114,182,.5));
+  margin: 20px 0 8px;
+}
+.final-bol {
+  font-family: 'Dancing Script', cursive;
+  font-size: 18px; color: var(--blush);
+  text-align: center; margin-bottom: 32px;
+  opacity: .8;
+}
+ 
+.answer-wrap { position: relative; display: flex; gap: 20px; align-items: center; }
+.btn-yes {
+  padding: 16px 52px;
+  background: linear-gradient(135deg, #f472b6, #7c3aed);
+  border: none; border-radius: 50px;
+  color: #fff; font-size: 18px;
+  font-family: 'Playfair Display', serif; font-style: italic;
+  cursor: pointer;
+  box-shadow: 0 0 40px rgba(244,114,182,.5);
+  transition: transform .2s, box-shadow .2s;
+}
+.btn-yes:hover { transform: scale(1.08); box-shadow: 0 0 60px rgba(244,114,182,.9); }
+.btn-no {
+  padding: 13px 28px;
+  background: rgba(255,255,255,.06);
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 50px;
+  color: rgba(255,255,255,.4); font-size: 14px;
+  cursor: pointer;
+  transition: transform .3s;
+  position: absolute; white-space: nowrap;
+}
+ 
+/* game-style tooltip for NO button */
+.no-tooltip {
+  position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%);
+  background: rgba(0,0,0,.8); border: 1px solid rgba(244,114,182,.3);
+  border-radius: 8px; padding: 6px 12px;
+  font-size: 11px; color: var(--blush);
+  white-space: nowrap; pointer-events: none;
+  opacity: 0; transition: opacity .2s;
+}
+.btn-no:hover .no-tooltip { opacity: 1; }
+ 
+/* ============================================================
+   NEXT BUTTON
+============================================================ */
+.next-btn {
+  margin-top: 36px;
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 30px;
+  background: rgba(45,212,191,.08);
+  border: 1px solid rgba(45,212,191,.25);
+  border-radius: 50px;
+  color: var(--teal); font-size: 13px;
+  cursor: pointer; letter-spacing: 1.5px; text-transform: uppercase;
+  transition: background .3s, transform .2s;
+}
+.next-btn:hover { background: rgba(45,212,191,.18); transform: translateX(6px); }
+ 
+/* ============================================================
+   CELEBRATION
+============================================================ */
+#celebration {
+  display: none; position: fixed; inset: 0; z-index: 500;
+  background: radial-gradient(ellipse at 50% 40%, #3b0764, #0d0018);
+  flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; padding: 30px;
+}
+#celebration.active { display: flex; }
+#fw-canvas { position: fixed; inset: 0; pointer-events: none; z-index: 502; }
+.celeb-chars { font-size: 80px; margin-bottom: 14px; }
+.celeb-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2.2rem, 7vw, 5.5rem);
+  background: linear-gradient(135deg, #fbbf24, #f472b6, #c084fc);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  line-height: 1.2;
+}
+.celeb-bol {
+  font-family: 'Dancing Script', cursive;
+  font-size: clamp(1rem, 2.5vw, 1.6rem);
+  color: var(--blush); margin: 14px 0 28px;
+}
+.celeb-quote {
+  max-width: 480px;
+  font-size: 14px; color: rgba(255,255,255,.45);
+  line-height: 1.8; font-style: italic;
+  border-top: 1px solid rgba(255,255,255,.1);
+  padding-top: 20px; margin-top: 10px;
+}
+ 
+/* ============================================================
+   EASTER EGG
+============================================================ */
+#easter-egg {
+  display: none; position: fixed; inset: 0; z-index: 600;
+  background: rgba(0,0,0,.95);
+  align-items: center; justify-content: center;
+  flex-direction: column; gap: 16px;
+  text-align: center; padding: 30px;
+}
+#easter-egg.active { display: flex; }
+#easter-egg .ee-icon { font-size: 52px; }
+#easter-egg p {
+  font-family: 'Dancing Script', cursive;
+  font-size: clamp(1rem, 2.5vw, 1.5rem);
+  color: var(--blush); max-width: 460px; line-height: 1.8;
+}
+#easter-egg .ee-close {
+  padding: 9px 28px; background: var(--rose); border: none;
+  border-radius: 30px; color: #fff; cursor: pointer; font-size: 14px;
+  margin-top: 8px;
+}
+ 
+/* ============================================================
+   CONFETTI / FLOAT
+============================================================ */
+.confetti-p {
+  position: fixed; top: -14px;
+  pointer-events: none; z-index: 503;
+  animation: cFall linear forwards;
+  border-radius: 3px;
+}
+@keyframes cFall {
+  to { transform: translateY(110vh) rotate(900deg); opacity: 0; }
+}
+.float-el {
+  position: fixed; pointer-events: none; z-index: 3;
+  animation: floatUp ease-out forwards;
+  font-size: 22px;
+}
+@keyframes floatUp {
+  0%   { transform: translateY(0) scale(1); opacity: 1; }
+  100% { transform: translateY(-180px) scale(.2); opacity: 0; }
+}
+ 
+/* ============================================================
+   RESPONSIVE
+============================================================ */
+@media (max-width: 600px) {
+  .memory-branches { grid-template-columns: 1fr; }
+  .book-pages { grid-template-columns: 1fr; }
+  .book-open::before { display: none; }
+  .answer-wrap { flex-direction: column; }
+  .btn-no { position: relative; }
+  .characters { gap: 40px; }
+  .char-body { font-size: 48px; }
+}
+</style>
+</head>
+<body>
+ 
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+<div id="progress-bar"></div>
+<canvas id="bg-canvas"></canvas>
+ 
+<button id="music-btn">🎵 Music: OFF</button>
+<audio id="bg-audio" loop></audio>
+ 
+<div id="game-hud">
+  <div class="hud-level" id="hud-level-txt">LEVEL 1</div>
+  <div class="hud-hearts">💕💕💕💕💕</div>
+</div>
+ 
+<!-- ============================================================
+     TITLE SCREEN
+============================================================ -->
+<section class="screen active" id="title-screen">
+ 
+  <div class="game-logo" id="gl">
+    <span class="small-it">It Takes Two</span>
+    to Fall in Love
+  </div>
+ 
+  <p class="game-tagline" id="gt">A love story — just for you 🌸</p>
+ 
+  <div class="characters" id="chars">
+    <div class="character">
+      <div class="char-body">🧑</div>
+      <div class="char-name">Me</div>
+    </div>
+    <div class="character">
+      <div class="char-body">👩</div>
+      <div class="char-name" id="her-label">You</div>
+    </div>
+  </div>
+ 
+  <div class="book-of-love" id="bol" onclick="startGame()">
+    <div class="bol-book">
+      <div class="bol-title">Book of Love</div>
+      <div class="bol-sub">Our Story</div>
+      <div class="bol-hearts">💕 💗 💝</div>
+    </div>
+    <div class="globe-base" style="width:180px;height:20px;margin:0 auto;"></div>
+  </div>
+ 
+  <p class="press-start" id="ps" onclick="startGame()">▶ PRESS START</p>
+ 
+  <!-- ITT reference note -->
+  <p style="position:absolute;bottom:18px;font-size:10px;color:rgba(255,255,255,.18);letter-spacing:1px;text-align:center">
+    ✦ Inspired by "It Takes Two" by Hazelight Studios ✦
+  </p>
+</section>
+ 
+<!-- ============================================================
+     LEVEL 1 — THE WORKSHOP (where Cody & May's story begins)
+============================================================ -->
+<section class="screen" id="level1">
+ 
+  <div class="level-hdr">
+    <div class="level-badge">Level 1</div>
+    <div class="level-hdr-line"></div>
+    <div class="level-hdr-icon">🔧</div>
+  </div>
+ 
+  <h2 class="level-title" style="color:#fbbf24" id="l1t">The Workshop<br/><em style="font-size:.65em;color:rgba(255,255,255,.5)">Where every story begins</em></h2>
+  <p class="level-body">
+    Just like Cody &amp; May, our story started somewhere simple —
+    a moment so quiet you almost missed it. But magic was already brewing.
+  </p>
+ 
+  <div class="shed-scene">
+    <div class="shed-container">
+      <div class="shed-shelf">
+        <div class="shed-item" onclick="pingItem(this)">
+          <span class="si-emoji">📚</span>
+          <span class="si-label">Our Story</span>
+          <div class="shed-tooltip">Like the Book of Love, this is where everything began to be written 📖</div>
+        </div>
+        <div class="shed-item" onclick="pingItem(this)">
+          <span class="si-emoji">🔩</span>
+          <span class="si-label">The Fix</span>
+          <div class="shed-tooltip">Every relationship needs a little fixing — that's what makes it real 🛠️</div>
+        </div>
+        <div class="shed-item" onclick="pingItem(this)">
+          <span class="si-emoji">💡</span>
+          <span class="si-label">The Spark</span>
+          <div class="shed-tooltip">That one moment I knew — you were the one 💡</div>
+        </div>
+        <div class="shed-item" onclick="pingItem(this)">
+          <span class="si-emoji">🌱</span>
+          <span class="si-label">First Seed</span>
+          <div class="shed-tooltip">Like the tree in the game, our love started as something small and grew wild 🌳</div>
+        </div>
+      </div>
+ 
+      <div class="elephant-section">
+        <div class="e-emoji" onclick="elephantClick(this)">🐘</div>
+        <div class="elephant-label">
+          Cutie — the forgotten toy. In "It Takes Two," she was the one who started it all.<br/>
+          <span style="color:rgba(244,114,182,.6)">Some small things carry the biggest magic.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+ 
+  <button class="next-btn" id="l1-next" onclick="goTo(2)">
+    Enter the Garden <span style="font-size:16px">🌿</span>
+  </button>
+</section>
+ 
+<!-- ============================================================
+     LEVEL 2 — THE GARDEN / TREE
+============================================================ -->
+<section class="screen" id="level2">
+ 
+  <div class="level-hdr">
+    <div class="level-badge" style="background:linear-gradient(135deg,#4ade80,#0d9488)">Level 2</div>
+    <div class="level-hdr-line" style="background:linear-gradient(90deg,rgba(74,222,128,.4),transparent)"></div>
+    <div class="level-hdr-icon">🌳</div>
+  </div>
+ 
+  <h2 class="level-title" style="color:#4ade80">Growing Together<br/><em style="font-size:.65em;color:rgba(255,255,255,.45)">The Garden Chapter</em></h2>
+  <p class="level-body">
+    In "It Takes Two," the garden level is about nurturing what you love.
+    Here are the moments we watered and watched bloom 🌸
+  </p>
+ 
+  <div class="garden-scene">
+    <div class="garden-tree" id="g-tree">🌳</div>
+    <div class="memory-branches">
+      <div class="branch-card" onmousemove="glowCard(this,event)" onclick="spawnLeaves(this)">
+        <div class="bc-emoji">☕</div>
+        <div class="bc-title">First Coffee</div>
+        <div class="bc-text">Two cups, a thousand words, nowhere else I'd rather be.</div>
+      </div>
+      <div class="branch-card" onmousemove="glowCard(this,event)" onclick="spawnLeaves(this)">
+        <div class="bc-emoji">🌙</div>
+        <div class="bc-title">Late Night Calls</div>
+        <div class="bc-text">We'd talk till the world went quiet and time forgot itself.</div>
+      </div>
+      <div class="branch-card" onmousemove="glowCard(this,event)" onclick="spawnLeaves(this)">
+        <div class="bc-emoji">🎂</div>
+        <div class="bc-title">Your Birthday</div>
+        <div class="bc-text">The look on your face made every plan worth it.</div>
+      </div>
+      <div class="branch-card" onmousemove="glowCard(this,event)" onclick="spawnLeaves(this)">
+        <div class="bc-emoji">🌊</div>
+        <div class="bc-title">Road Trip</div>
+        <div class="bc-text">Windows down, music up, you laughing at everything.</div>
+      </div>
+    </div>
+    <div class="minigame-hint">
+      <span>🎮</span> Just like the ITT co-op platformer — every memory takes two to make
+    </div>
+  </div>
+ 
+  <button class="next-btn" onclick="goTo(3)" style="border-color:rgba(74,222,128,.3);color:#4ade80">
+    The Clock Tower <span style="font-size:16px">⏰</span>
+  </button>
+</section>
+ 
+<!-- ============================================================
+     LEVEL 3 — CLOCK / SNOW GLOBE (darkness before dawn)
+============================================================ -->
+<section class="screen" id="level3">
+ 
+  <div class="level-hdr">
+    <div class="level-badge" style="background:linear-gradient(135deg,#38bdf8,#1e40af)">Level 3</div>
+    <div class="level-hdr-line" style="background:linear-gradient(90deg,rgba(56,189,248,.4),transparent)"></div>
+    <div class="level-hdr-icon">⏰</div>
+  </div>
+ 
+  <h2 class="level-title" style="color:rgba(255,255,255,.5)" id="l3t">The Clock Tower<br/><em style="font-size:.65em">Time Stood Still</em></h2>
+  <p class="level-body" id="l3b" style="color:rgba(255,255,255,.35)">
+    In "It Takes Two," the clock level shows that time — and hearts — can break.
+    There were moments our story felt heavy too.
+  </p>
+ 
+  <div class="snow-globe" onclick="shakeGlobe()">
+    <div class="globe-glass" id="gg">
+      <div class="globe-content">❄️</div>
+      <div class="globe-text">Click to shake</div>
+    </div>
+    <div class="globe-base"></div>
+  </div>
+ 
+  <p class="dark-quote" id="dq">
+    There were days the distance felt real.<br/>
+    Days when words came out wrong,<br/>
+    when silence stretched too long.
+  </p>
+  <p class="gold-reveal" id="gr">
+    But like Cody &amp; May — we chose each other every time. 💛
+  </p>
+ 
+  <button class="next-btn" id="l3-next" onclick="goTo(4)" style="opacity:0;border-color:rgba(56,189,248,.3);color:#38bdf8">
+    The Book of Love <span style="font-size:16px">📖</span>
+  </button>
+</section>
+ 
+<!-- ============================================================
+     LEVEL 4 — BOOK OF LOVE (ITT's magic book mechanic)
+============================================================ -->
+<section class="screen" id="level4">
+ 
+  <div class="level-hdr">
+    <div class="level-badge" style="background:linear-gradient(135deg,#c084fc,#7c3aed)">Level 4</div>
+    <div class="level-hdr-line" style="background:linear-gradient(90deg,rgba(192,132,252,.4),transparent)"></div>
+    <div class="level-hdr-icon">📖</div>
+  </div>
+ 
+  <h2 class="level-title" style="color:#c084fc">The Book of Love<br/><em style="font-size:.65em;color:rgba(255,255,255,.4)">Flip each page to reveal a reason</em></h2>
+  <p class="level-body">
+    In "It Takes Two," the Book of Love guides Cody &amp; May back to each other.
+    These are the chapters of why I love you — flip every card to read them 💝
+  </p>
+ 
+  <div class="book-mechanic">
+    <div class="book-open">
+      <div class="book-pages">
+        <div>
+          <div class="book-page-title">✦ Left Page ✦</div>
+          <div class="heart-flip-grid" id="hfg-l"></div>
+        </div>
+        <div>
+          <div class="book-page-title">✦ Right Page ✦</div>
+          <div class="heart-flip-grid" id="hfg-r"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+ 
+  <button class="next-btn" id="l4-next" onclick="goTo(5)" style="opacity:0;border-color:rgba(192,132,252,.3);color:#c084fc;margin-top:28px">
+    The Final Level ✨
+  </button>
+</section>
+ 
+<!-- ============================================================
+     LEVEL 5 — THE REUNION / PROPOSAL
+============================================================ -->
+<section class="screen" id="level5">
+ 
+  <div class="level-hdr">
+    <div class="level-badge" style="background:linear-gradient(135deg,#f472b6,#fbbf24)">FINAL LEVEL</div>
+    <div class="level-hdr-line" style="background:linear-gradient(90deg,rgba(244,114,182,.4),transparent)"></div>
+    <div class="level-hdr-icon">💍</div>
+  </div>
+ 
+  <div class="reunion-scene">
+    <div class="reunion-chars">
+      <div class="rc left">🧑</div>
+      <div class="rc-heart">💕</div>
+      <div class="rc right">👩</div>
+    </div>
+    <p style="font-size:10px;color:rgba(255,255,255,.25);letter-spacing:2px;text-align:center">Cody &amp; May finally reunite — and so do we</p>
+  </div>
+ 
+  <h2 class="final-q" id="fq">Will you be mine<br/><em>forever?</em></h2>
+  <p class="final-bol" id="fsub">
+    — This isn't a game. This is real life. —
+  </p>
+ 
+  <!-- ITT game quote -->
+  <p style="font-size:12px;color:rgba(255,255,255,.3);font-style:italic;text-align:center;max-width:480px;margin-bottom:30px;line-height:1.7">
+    "It takes two to make a thing go right.<br/>It takes two to make it out of sight."<br/>
+    <span style="font-size:10px;color:rgba(255,255,255,.18)">— Rob Base &amp; DJ E-Z Rock (the game's anthem)</span>
+  </p>
+ 
+  <div class="answer-wrap" id="aw">
+    <button class="btn-yes" onclick="sayYes()">YES 💖</button>
+    <button class="btn-no" id="btn-no" onmouseover="runAway(this)" onclick="runAway(this)">
+      No 😢
+      <span class="no-tooltip">404: Option not found 😅</span>
+    </button>
+  </div>
+</section>
+ 
+<!-- ============================================================
+     CELEBRATION
+============================================================ -->
+<div id="celebration">
+  <canvas id="fw-canvas"></canvas>
+  <div class="celeb-chars">🧑💍👩</div>
+  <h2 class="celeb-title">She Said YES!<br/>We Did It! 🎉</h2>
+  <p class="celeb-bol" id="celeb-name">I love you more than words can hold ✨</p>
+  <p style="font-size:24px;animation:heartPulse 1s ease-in-out infinite">💕💕💕</p>
+  <p class="celeb-quote">
+    "Just like Cody &amp; May, we fought through every level together —<br/>
+    and we made it here. To the best part.<br/>
+    The part where it's just us, forever." 🌸
+  </p>
+</div>
+ 
+<!-- EASTER EGG -->
+<div id="easter-egg">
+  <div class="ee-icon">🐘</div>
+  <p>You found the secret from Cutie!</p>
+  <p id="ee-msg">
+    "In the game, it was a forgotten elephant toy who sparked everything.<br/>
+    In our story — it was one small moment that started it all.<br/>
+    I wouldn't change a single chapter. 💕"
+  </p>
+  <button class="ee-close" onclick="document.getElementById('easter-egg').classList.remove('active')">Close 💕</button>
+</div>
+ 
+<!-- ============================================================
+     JAVASCRIPT
+============================================================ -->
+<script>
+/* ---- CONFIG ---- */
+const CONFIG = {
+  herName: "My Love",
+  reasons: [
+    "Your laugh is my favorite sound 😂",
+    "You love so completely 💛",
+    "Your kindness is endless 🌸",
+    "You make me braver 💪",
+    "Home is wherever you are 🏡",
+    "Your eyes tell a thousand stories 👀",
+    "Every day is better with you ✨",
+    "You're my adventure partner 🗺️",
+    "You make me want to be better 🌟",
+    "Your strength inspires me daily 🔥",
+    "You are my calm and my chaos 🌊",
+    "Because you chose me too 💍",
+  ],
+  easterMsg: "In the game, it was a forgotten elephant toy who sparked everything. In our story — it was one small moment that started it all. I wouldn't change a single chapter. 💕"
+};
+ 
+document.getElementById('her-label').textContent = CONFIG.herName;
+document.getElementById('celeb-name').textContent = `I love you, ${CONFIG.herName} ✨`;
+document.getElementById('ee-msg').innerHTML = `"${CONFIG.easterMsg.replace(/\n/g,'<br/>')}"`;
+ 
+/* ---- CURSOR ---- */
+const cursor = document.getElementById('cursor');
+const ring   = document.getElementById('cursor-ring');
+let cx=0, cy=0;
+document.addEventListener('mousemove', e => {
+  cx = e.clientX; cy = e.clientY;
+  cursor.style.left = cx+'px'; cursor.style.top = cy+'px';
+});
+setInterval(()=>{ ring.style.left=cx+'px'; ring.style.top=cy+'px'; }, 70);
+ 
+/* ---- BG CANVAS ---- */
+const bc  = document.getElementById('bg-canvas');
+const bct = bc.getContext('2d');
+let BW, BH;
+const stars2 = [];
+function resizeBG(){ BW=bc.width=innerWidth; BH=bc.height=innerHeight; }
+resizeBG(); addEventListener('resize', resizeBG);
+for(let i=0;i<220;i++) stars2.push({
+  x:Math.random()*BW, y:Math.random()*BH,
+  r:Math.random()*1.4+.2, a:Math.random(), s:Math.random()*.3+.1
+});
+function drawBG(){
+  bct.clearRect(0,0,BW,BH);
+  stars2.forEach(s=>{
+    s.a += .004*s.s;
+    bct.beginPath(); bct.arc(s.x,s.y,s.r,0,Math.PI*2);
+    bct.fillStyle=`rgba(255,230,255,${.2+Math.abs(Math.sin(s.a))*.55})`;
+    bct.fill();
+  });
+  requestAnimationFrame(drawBG);
+}
+drawBG();
+ 
+/* ---- MUSIC ---- */
+const audio = document.getElementById('bg-audio');
+let mOn = false;
+document.getElementById('music-btn').onclick = () => {
+  mOn = !mOn;
+  if(mOn){ audio.play().catch(()=>{}); document.getElementById('music-btn').textContent='🎵 Music: ON'; }
+  else { audio.pause(); document.getElementById('music-btn').textContent='🎵 Music: OFF'; }
+};
+ 
+/* ---- PROGRESS ---- */
+let currentLvl = 0;
+function updateProgress(n){
+  currentLvl = n;
+  document.getElementById('progress-bar').style.width = Math.round((n/5)*100)+'%';
+  const hud = document.getElementById('game-hud');
+  if(n>0){ hud.classList.add('visible'); document.getElementById('hud-level-txt').textContent = n===5?'FINAL LEVEL':'LEVEL '+n; }
+}
+ 
+/* ---- EASTER EGG: triple-click top-left ---- */
+let eggCount=0;
+document.addEventListener('click', e=>{
+  if(e.clientX<70&&e.clientY<70){ eggCount++; if(eggCount>=3){ document.getElementById('easter-egg').classList.add('active'); eggCount=0; } }
+  spawnClickEl(e.clientX,e.clientY);
+});
+function spawnClickEl(x,y){
+  const el = document.createElement('div');
+  el.className='float-el'; el.textContent=['💕','✨','🌸','💖','⭐'][Math.floor(Math.random()*5)];
+  el.style.left=x+'px'; el.style.top=y+'px';
+  el.style.animationDuration=(.7+Math.random()*.6)+'s';
+  document.body.appendChild(el);
+  setTimeout(()=>el.remove(),1400);
+}
+ 
+/* ---- TITLE SCREEN ANIM ---- */
+window.addEventListener('load', ()=>{
+  gsap.fromTo('#gl',{opacity:0,y:40},{opacity:1,y:0,duration:1.2,delay:.4,ease:'power3.out'});
+  gsap.fromTo('#gt',{opacity:0},{opacity:1,duration:.9,delay:1.4});
+  gsap.fromTo('#chars',{opacity:0,y:20},{opacity:1,y:0,duration:.8,delay:1.8});
+  gsap.fromTo('#bol',{opacity:0,scale:.8},{opacity:1,scale:1,duration:.9,delay:2.2,ease:'back.out(1.5)'});
+  gsap.fromTo('#ps',{opacity:0},{opacity:1,duration:.5,delay:2.8});
+});
+ 
+/* ---- SCREEN TRANSITIONS ---- */
+function goTo(n){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  const el = document.getElementById('level'+n);
+  el.classList.add('active');
+  updateProgress(n);
+  window.scrollTo({top:0,behavior:'smooth'});
+  animLevel(n);
+}
+function startGame(){
+  document.getElementById('title-screen').classList.remove('active');
+  goTo(1);
+}
+ 
+function animLevel(n){
+  const el = document.getElementById('level'+n);
+  gsap.fromTo(el,{opacity:0},{opacity:1,duration:.8});
+  gsap.from(el.querySelectorAll('.level-hdr, .level-title, .level-body'),{
+    y:24,opacity:0,stagger:.15,duration:.7,delay:.2,ease:'power2.out'
+  });
+  if(n===1) animL1();
+  if(n===2) animL2();
+  if(n===3) animL3();
+  if(n===4) animL4();
+  if(n===5) animL5();
+}
+ 
+/* ---- LEVEL 1 ---- */
+function animL1(){
+  gsap.from('.shed-container',{y:30,opacity:0,duration:.8,delay:.5});
+  gsap.from('.shed-item',{scale:.6,opacity:0,stagger:.1,delay:.8,duration:.5,ease:'back.out(1.7)'});
+  gsap.from('.elephant-section',{y:20,opacity:0,duration:.7,delay:1.2});
+  gsap.from('#l1-next',{opacity:0,duration:.6,delay:1.6});
+}
+ 
+/* ---- LEVEL 2 ---- */
+function animL2(){
+  gsap.from('#g-tree',{scale:.4,opacity:0,duration:.9,delay:.4,ease:'elastic.out(1,.6)'});
+  gsap.from('.branch-card',{x:-20,opacity:0,stagger:.15,delay:.8,duration:.6,ease:'power2.out'});
+  gsap.from('.minigame-hint',{y:14,opacity:0,duration:.6,delay:1.4});
+}
+ 
+/* ---- LEVEL 3 ---- */
+let l3Done = false;
+function animL3(){
+  gsap.from('.snow-globe',{scale:.6,opacity:0,duration:.9,delay:.4,ease:'elastic.out(1,.6)'});
+  gsap.fromTo('#l3t',{opacity:0,y:20},{opacity:.5,y:0,duration:.9,delay:.3});
+  gsap.fromTo('#l3b',{opacity:0},{opacity:1,duration:.7,delay:.6});
+  gsap.fromTo('#dq',{opacity:0,y:16},{opacity:1,y:0,duration:.9,delay:.9});
+}
+function shakeGlobe(){
+  const g = document.getElementById('gg');
+  gsap.fromTo(g,{x:-8},{x:8,duration:.07,repeat:7,yoyo:true,ease:'none',
+    onComplete:()=>{
+      gsap.set(g,{x:0});
+      // snow effect
+      for(let i=0;i<16;i++) spawnSnow(g);
+      if(!l3Done){
+        l3Done=true;
+        // brighten
+        setTimeout(()=>{
+          document.getElementById('level3').classList.add('brightened');
+          gsap.to('#l3t',{opacity:1,color:'#fff',duration:1.2});
+          gsap.to('#l3b',{color:'rgba(255,255,255,.65)',duration:1.2});
+          gsap.to('#dq',{color:'rgba(255,255,255,.8)',duration:1.2});
+          gsap.to('#gr',{opacity:1,duration:1,delay:.4});
+          gsap.to('#l3-next',{opacity:1,duration:.7,delay:.9});
+        },600);
+      }
+    }
+  });
+}
+function spawnSnow(g){
+  const rect = g.getBoundingClientRect();
+  const sf = document.createElement('div');
+  sf.className='snow-flake'; sf.textContent='❄';
+  sf.style.left = (rect.left+Math.random()*rect.width)+'px';
+  sf.style.top  = (rect.top)+'px';
+  sf.style.animationDuration = (.8+Math.random()*.8)+'s';
+  sf.style.fontSize = (8+Math.random()*10)+'px';
+  document.body.appendChild(sf);
+  setTimeout(()=>sf.remove(),1800);
+}
+ 
+/* ---- LEVEL 4 ---- */
+function animL4(){
+  // populate flip cards
+  const half = Math.ceil(CONFIG.reasons.length/2);
+  const left  = CONFIG.reasons.slice(0,half);
+  const right = CONFIG.reasons.slice(half);
+  function buildCards(arr, gridId){
+    const g = document.getElementById(gridId); g.innerHTML='';
+    arr.forEach((r,i)=>{
+      const c = document.createElement('div'); c.className='hf-card';
+      c.innerHTML=`<div class="hf-inner">
+        <div class="hf-front">💝</div>
+        <div class="hf-back">${r}</div>
+      </div>`;
+      c.addEventListener('click',()=>{
+        c.classList.toggle('flipped');
+        spawnClickEl(c.getBoundingClientRect().left+40, c.getBoundingClientRect().top+40);
+        checkAllFlipped();
+      });
+      g.appendChild(c);
+    });
+  }
+  buildCards(left,'hfg-l');
+  buildCards(right,'hfg-r');
+  gsap.from('.book-open',{y:30,opacity:0,duration:.8,delay:.5});
+  gsap.from('.hf-card',{scale:.5,opacity:0,stagger:.05,delay:.9,duration:.4,ease:'back.out(1.7)'});
+}
+function checkAllFlipped(){
+  const all = document.querySelectorAll('.hf-card');
+  const flipped = document.querySelectorAll('.hf-card.flipped');
+  if(all.length && all.length===flipped.length){
+    gsap.to('#l4-next',{opacity:1,duration:.8,delay:.3});
+  }
+}
+ 
+/* ---- LEVEL 5 ---- */
+function animL5(){
+  gsap.from('.reunion-scene',{y:20,opacity:0,duration:.9,delay:.3});
+  gsap.fromTo('#fq',{opacity:0,scale:.8},{opacity:1,scale:1,duration:1.2,delay:.7,ease:'elastic.out(1,.6)'});
+  gsap.fromTo('#fsub',{opacity:0},{opacity:1,duration:.7,delay:1.8});
+  gsap.fromTo('#aw',{opacity:0,y:20},{opacity:1,y:0,duration:.8,delay:2.2});
+  // pulse glow
+  gsap.to('#fq',{filter:'drop-shadow(0 0 50px rgba(244,114,182,.9))',duration:2,yoyo:true,repeat:-1,ease:'sine.inOut',delay:2.5});
+  // reposition no button
+  const no = document.getElementById('btn-no');
+  no.style.position='absolute'; no.style.left='0'; no.style.top='0';
+}
+ 
+/* ---- INTERACTIONS ---- */
+function pingItem(el){ gsap.fromTo(el,{scale:1},{scale:1.15,duration:.1,yoyo:true,repeat:1}); spawnLeaves(el); }
+function elephantClick(el){ gsap.fromTo(el,{rotate:0},{rotate:360,duration:.6,ease:'power2.inOut'}); spawnLeaves(el); }
+function glowCard(el, e){
+  const r = el.getBoundingClientRect();
+  el.style.setProperty('--mx', ((e.clientX-r.left)/r.width*100)+'%');
+  el.style.setProperty('--my', ((e.clientY-r.top)/r.height*100)+'%');
+}
+function spawnLeaves(el){
+  const r = el.getBoundingClientRect();
+  const emojis=['🍃','🌸','💕','✨','🌿','💖'];
+  for(let i=0;i<5;i++){
+    const f=document.createElement('div'); f.className='float-el';
+    f.textContent=emojis[Math.floor(Math.random()*emojis.length)];
+    f.style.left=(r.left+Math.random()*r.width)+'px';
+    f.style.top =(r.top +Math.random()*r.height)+'px';
+    f.style.animationDuration=(.6+Math.random()*.8)+'s';
+    document.body.appendChild(f);
+    setTimeout(()=>f.remove(),1600);
+  }
+}
+ 
+/* ---- NO BUTTON RUNS AWAY ---- */
+const noMessages = ['404: Option not found 😅','Try the other button 😜','Wrong choice! 😂','Nope, run! 🏃','Seriously? 😇'];
+let noIdx=0;
+function runAway(btn){
+  btn.querySelector('.no-tooltip').textContent = noMessages[noIdx%noMessages.length];
+  noIdx++;
+  const m=30, mW=window.innerWidth-btn.offsetWidth-m, mH=window.innerHeight-btn.offsetHeight-m;
+  const x=m+Math.random()*mW, y=m+Math.random()*mH;
+  btn.style.position='fixed'; btn.style.zIndex='10';
+  btn.style.transition='left .25s ease, top .25s ease';
+  btn.style.left=x+'px'; btn.style.top=y+'px';
+}
+ 
+/* ---- YES! ---- */
+function sayYes(){
+  document.getElementById('celebration').classList.add('active');
+  confettiExplode();
+  startFireworks();
+  if(mOn) audio.volume=1;
+}
+ 
+function confettiExplode(){
+  const cols=['#f472b6','#fbbf24','#c084fc','#4ade80','#38bdf8','#fff'];
+  for(let i=0;i<150;i++){
+    const c=document.createElement('div'); c.className='confetti-p';
+    c.style.left=Math.random()*100+'vw';
+    c.style.background=cols[Math.floor(Math.random()*cols.length)];
+    c.style.width=(7+Math.random()*9)+'px';
+    c.style.height=(7+Math.random()*9)+'px';
+    c.style.borderRadius=Math.random()>.5?'50%':'2px';
+    c.style.animationDuration=(2+Math.random()*3)+'s';
+    c.style.animationDelay=(Math.random()*1.5)+'s';
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(),6000);
+  }
+}
+ 
+/* ---- FIREWORKS ---- */
+function startFireworks(){
+  const fw=document.getElementById('fw-canvas');
+  fw.width=innerWidth; fw.height=innerHeight;
+  const c=fw.getContext('2d'); let pieces=[],t=0;
+  function burst(){
+    const x=.1*fw.width+Math.random()*.8*fw.width;
+    const y=.05*fw.height+Math.random()*.5*fw.height;
+    const h=Math.random()*360;
+    for(let i=0;i<70;i++){
+      const a=(Math.PI*2/70)*i, sp=1.5+Math.random()*4;
+      pieces.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,h,life:70+Math.random()*25,r:1.8});
+    }
+  }
+  function draw(){
+    c.fillStyle='rgba(0,0,0,.14)'; c.fillRect(0,0,fw.width,fw.height);
+    t++; if(t%20===0) burst();
+    pieces.forEach(p=>{
+      p.x+=p.vx; p.y+=p.vy; p.vy+=.05; p.vx*=.97; p.vy*=.97; p.life--;
+      c.beginPath(); c.arc(p.x,p.y,p.r,0,Math.PI*2);
+      c.fillStyle=`hsla(${p.h},100%,70%,${p.life/80})`;
+      c.fill();
+    });
+    pieces=pieces.filter(p=>p.life>0);
+    if(t<500) requestAnimationFrame(draw);
+    else c.clearRect(0,0,fw.width,fw.height);
+  }
+  draw();
+}
+</script>
+</body>
+</html>
